@@ -25,7 +25,6 @@ PIVOT_LEAD_TICKS = 20
 STATE_TIMEOUT_MS = 40000
 GARAGE_SETTLE_MS = 300          # Pause used by checked pivots (S31/S32).
 
-# --- Garage / bar / cup push (course_actions / course_sequence logic) ---
 GARAGE_APPROACH_DEG = 60        # Right turn from start heading that ends line following.
 GARAGE_TARGET_DEG = 89          # Garage alignment target, right of start heading.
 GARAGE_ALIGN_TOL_DEG = 2.0      # Alignment tolerance (needs 3 consecutive samples).
@@ -58,7 +57,6 @@ CUP_HEADING_GAIN = 2.0
 CUP_HEADING_LIMIT = 1.0
 CUP_SPEED = 5.0                 # rad/s for cup push and reverse.
 
-# --- Original TaskRace constants (after the cup push) ---
 AFTER_CUP_M = 3.5 * GRID
 TO_LOOP_M = 18 * GRID           # From end of CP3 turn to loop entry.
 LOOP_APPROACH_SPEED = 3.0
@@ -385,7 +383,6 @@ class TaskRace(TaskLine):
                 h90 = wrap(h0 + RIGHT_SIGN * math.pi / 2)
                 h180 = wrap(h0 + RIGHT_SIGN * math.pi)
 
-                # ---------- Garage, bar and cup push (course_sequence) ----------
                 if s == S1_GARAGE_APPROACH:
                     # Follow the line until Romi has turned GARAGE_APPROACH_DEG
                     # right of the start heading.
@@ -518,7 +515,6 @@ class TaskRace(TaskLine):
                         # From here on: original TaskRace IMU-heading logic.
                         self.checked_pivot(S13_FACE_CP3, h90, 1, S14_TO_CP3)
 
-                # ---------- Original TaskRace after the cup push ----------
                 elif s == S13_FACE_CP3:
                     if self.turn(): self.change(S32_PIVOT_POST_SETTLE)
                 elif s == S14_TO_CP3:
@@ -590,7 +586,6 @@ class TaskRace(TaskLine):
                                 self.change(S20_SLALOM)
                                 self.follow(w)
                             elif self.distance() >= LOOP_EXIT_M:
-                                # Reported line is 1-2 squares to the left.
                                 self.checked_pivot(S33_FACE_SLALOM_SEARCH,
                                                    wrap(h180 - RIGHT_SIGN * math.pi / 4),
                                                    -1, S19_FIND_SLALOM)
@@ -618,7 +613,6 @@ class TaskRace(TaskLine):
                         now = time.ticks_ms()
                         if (self.last_slalom_report is None or
                                 time.ticks_diff(now, self.last_slalom_report) >= 500):
-                            # Match track_line() and run_line_controller():
                             # weak signal drives straight without a centroid.
                             total = sum(w)
                             c = None
